@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Vitamine K – Aliments Étendue</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f3f3;
+    padding: 20px;
+}
+.card {
+    background: #fff;
+    padding: 20px;
+    max-width: 600px;
+    margin: auto;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+h1 {
+    text-align: center;
+}
+select, input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 16px;
+}
+button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:hover {
+    background: #43a047;
+}
+.result {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🥬 Vitamine K / 100g</h1>
+    
+    <select id="category">
+        <option value="all">Toutes catégories</option>
+        <option value="fruits">Fruits</option>
+        <option value="legumes">Légumes</option>
+        <option value="laitiers">Produits laitiers</option>
+        <option value="viandes">Viandes/Poissons</option>
+        <option value="cereales">Céréales & boulangerie</option>
+        <option value="divers">Divers</option>
+    </select>
+    
+    <input id="product" placeholder="Ex : brocoli, pomme, oignon">
+    <button onclick="searchVitK()">Rechercher</button>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+/* ================= BASE ALIMENTS ÉTENDUE ================= */
+const aliments = [
+    // Fruits
+    {name:"pomme", category:"fruits", vitK:1},
+    {name:"pomme epluchee", category:"fruits", vitK:1},
+    {name:"poire", category:"fruits", vitK:2},
+    {name:"peche", category:"fruits", vitK:2.6},
+    {name:"nectarine", category:"fruits", vitK:2.2},
+    {name:"abricot frais", category:"fruits", vitK:3.3},
+    {name:"cerise", category:"fruits", vitK:2.1},
+    {name:"fraise", category:"fruits", vitK:2},
+    {name:"framboise", category:"fruits", vitK:5},
+    {name:"myrtille", category:"fruits", vitK:19.3},
+    {name:"raisin", category:"fruits", vitK:14.6},
+    {name:"melon", category:"fruits", vitK:2.9},
+    {name:"pasteque", category:"fruits", vitK:0.1},
+    {name:"ananas", category:"fruits", vitK:0.7},
+    {name:"mangue", category:"fruits", vitK:4.2},
+    {name:"papaye", category:"fruits", vitK:2.6},
+    {name:"litchi", category:"fruits", vitK:0.4},
+    {name:"goyave", category:"fruits", vitK:2.6},
+    {name:"figue", category:"fruits", vitK:4.7},
+    {name:"datte", category:"fruits", vitK:2.7},
+    {name:"fruit de la passion", category:"fruits", vitK:0.7},
+    {name:"grenade", category:"fruits", vitK:16.4},
+    {name:"coing", category:"fruits", vitK:4},
+    {name:"carambole", category:"fruits", vitK:0},
+    {name:"jus d'orange", category:"fruits", vitK:0},
+    {name:"jus de pomme", category:"fruits", vitK:0},
+    {name:"jus de mangue", category:"fruits", vitK:0},
+
+    // Légumes
+    {name:"brocoli", category:"legumes", vitK:101},
+    {name:"epinards", category:"legumes", vitK:483},
+    {name:"chou vert", category:"legumes", vitK:145},
+    {name:"chou frise", category:"legumes", vitK:817},
+    {name:"laitue", category:"legumes", vitK:126},
+    {name:"roquette", category:"legumes", vitK:108},
+    {name:"persil", category:"legumes", vitK:1640},
+    {name:"haricots verts", category:"legumes", vitK:43},
+    {name:"petits pois", category:"legumes", vitK:24},
+    {name:"courgette", category:"legumes", vitK:4.3},
+    {name:"aubergine", category:"legumes", vitK:3.5},
+    {name:"poivron vert", category:"legumes", vitK:7.4},
+    {name:"poivron rouge", category:"legumes", vitK:4.9},
+    {name:"poivron jaune", category:"legumes", vitK:2},
+    {name:"tomate", category:"legumes", vitK:5},
+    {name:"carotte", category:"legumes", vitK:8},
+    {name:"betterave", category:"legumes", vitK:2},
+    {name:"oignon blanc", category:"legumes", vitK:0.4},
+    {name:"oignon rouge", category:"legumes", vitK:0.4},
+    {name:"oignon jaune", category:"legumes", vitK:0.4},
+    {name:"ail", category:"legumes", vitK:1.7},
+    {name:"echalote", category:"legumes", vitK:0.4},
+    {name:"celeri", category:"legumes", vitK:41},
+    {name:"fenouil", category:"legumes", vitK:62},
+    {name:"asperge", category:"legumes", vitK:41},
+    {name:"artichaut", category:"legumes", vitK:14},
+    {name:"patate douce", category:"legumes", vitK:1.8},
+    {name:"pomme de terre", category:"legumes", vitK:2},
+    {name:"navet", category:"legumes", vitK:0.1},
+    {name:"panais", category:"legumes", vitK:0.5},
+    {name:"topinambour", category:"legumes", vitK:0.5},
+    {name:"rutabaga", category:"legumes", vitK:0.2},
+    {name:"mais", category:"legumes", vitK:0.3},
+    {name:"concombre", category:"legumes", vitK:2},
+    {name:"poireau", category:"legumes", vitK:47},
+    {name:"radis", category:"legumes", vitK:1.3},
+
+    // Produits laitiers
+    {name:"lait entier", category:"laitiers", vitK:0.3},
+    {name:"lait demi ecreme", category:"laitiers", vitK:0.3},
+    {name:"lait ecreme", category:"laitiers", vitK:0.3},
+    {name:"yaourt nature", category:"laitiers", vitK:0.2},
+    {name:"yaourt aux fruits", category:"laitiers", vitK:0.2},
+    {name:"fromage", category:"laitiers", vitK:2},
+    {name:"beurre", category:"laitiers", vitK:2},
+    {name:"creme fraiche", category:"laitiers", vitK:2},
+    {name:"oeuf entier", category:"laitiers", vitK:0.3},
+    {name:"blanc d'oeuf", category:"laitiers", vitK:0},
+
+    // Viandes / poissons
+    {name:"blanc de poulet", category:"viandes", vitK:0.1},
+    {name:"dinde", category:"viandes", vitK:0.1},
+    {name:"steak hache", category:"viandes", vitK:1.5},
+    {name:"boeuf", category:"viandes", vitK:1.5},
+    {name:"veau", category:"viandes", vitK:0.3},
+    {name:"porc", category:"viandes", vitK:0.3},
+    {name:"agneau", category:"viandes", vitK:2},
+    {name:"cabillaud", category:"viandes", vitK:0.1},
+    {name:"saumon", category:"viandes", vitK:0.5},
+    {name:"thon", category:"viandes", vitK:0.1},
+    {name:"crevette", category:"viandes", vitK:0.3},
+
+    // Céréales & boulangerie
+    {name:"riz blanc", category:"cereales", vitK:0.1},
+    {name:"pates", category:"cereales", vitK:0.5},
+    {name:"pain blanc", category:"cereales", vitK:1.2},
+    {name:"baguette", category:"cereales", vitK:1.2},
+    {name:"croissant", category:"cereales", vitK:2},
+    {name:"pain au chocolat", category:"cereales", vitK:2},
+
+    // Divers / condiments
+    {name:"eau", category:"divers", vitK:0},
+    {name:"sucre", category:"divers", vitK:0},
+    {name:"miel", category:"divers", vitK:0},
+    {name:"huile d'olive", category:"divers", vitK:60},
+    {name:"huile de tournesol", category:"divers", vitK:0},
+    {name:"moutarde", category:"divers", vitK:5}
+];
+
+/* ================= LOGIQUE ================= */
+function normalize(text){
+    return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+
+function searchVitK(){
+    const input = normalize(document.getElementById("product").value);
+    const category = document.getElementById("category").value;
+    const result = document.getElementById("result");
+
+    if(!input){
+        result.innerHTML = "❗ Entre un aliment";
+        return;
+    }
+
+    // filtrage par catégorie
+    const filtered = aliments.filter(a => category==="all" || a.category===category);
+
+    // recherche tolérante
+    const found = filtered.find(a => normalize(a.name).includes(input) || input.includes(normalize(a.name)));
+
+    if(found){
+        let level="";
+        if(found.vitK<50) level="Faible";
+        else if(found.vitK<200) level="Moyen";
+        else level="Élevé";
+
+        result.innerHTML=`✅ <strong>${found.name}</strong><br>
+        Vitamine K : <strong>${found.vitK} µg</strong> / 100g<br>
+        Niveau : <strong>${level}</strong>`;
+    } else{
+        result.innerHTML="❌ Aliment non trouvé dans la base";
+    }
+}
+</script>
+
+</body>
+</html>
